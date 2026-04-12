@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mood Check Buddy</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+/* ─── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sky:    #e8f4fd;
+  --cloud:  #ffffff;
+  --peach:  #fde8d8;
+  --mint:   #d8f5e8;
+  --lemon:  #fdf5d8;
+  --lavender:#ece8fd;
+  --coral:  #fd8c6e;
+  --teal:   #4db6ac;
+  --ink:    #2d2d3a;
+  --muted:  #7b7b99;
+  --border: rgba(45,45,58,0.1);
+  --shadow: 0 8px 32px rgba(45,45,58,0.10);
+  --radius: 24px;
+  --font-body: 'Nunito', sans-serif;
+  --font-serif: 'Lora', serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--sky);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px 60px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, #f9c6a0, #fde8d8);
+  top: -120px; right: -100px;
+  animation: blobFloat 9s ease-in-out infinite alternate;
+}
+body::after {
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, #a8e6cf, #d8f5e8);
+  bottom: -80px; left: -120px;
+  animation: blobFloat 11s ease-in-out infinite alternate-reverse;
+}
+@keyframes blobFloat {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(30px) scale(1.06); }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 46px; height: 46px;
+  background: var(--cloud);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 14px rgba(45,45,58,0.10);
+  animation: wiggle 4s ease-in-out infinite;
+}
+@keyframes wiggle {
+  0%,100% { transform: rotate(-5deg); }
+  50%      { transform: rotate(5deg); }
+}
+.logo-text h1 { font-size: 18px; font-weight: 900; color: var(--ink); letter-spacing: -0.3px; }
+.logo-text p  { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+.streak-pill {
+  background: var(--cloud);
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 6px;
+  box-shadow: var(--shadow);
+  cursor: default;
+  transition: transform 0.2s;
+}
+.streak-pill:hover { transform: scale(1.04); }
+.streak-pill .fire { font-size: 18px; }
+.streak-pill .streak-count { font-size: 20px; font-weight: 900; color: var(--coral); line-height: 1; }
+.streak-pill .streak-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1; }
+
+.card {
+  background: var(--cloud);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  border: 1.5px solid var(--border);
+  animation: cardIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.card:nth-child(2) { animation-delay: 0.07s; }
+.card:nth-child(3) { animation-delay: 0.14s; }
+.card:nth-child(4) { animation-delay: 0.21s; }
+
+.card-title {
+  font-size: 13px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 7px;
+}
+.card-title .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); display: inline-block; }
+
+.date-banner {
+  background: linear-gradient(135deg, #fde8d8, #e8f4fd);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow);
+  border: 1.5px solid var(--border);
+  animation: cardIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+}
+.date-banner .date-text { font-family: var(--font-serif); font-size: 22px; font-style: italic; color: var(--ink); }
+.date-banner .date-sub  { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.date-banner .today-badge { background: var(--coral); color: #fff; border-radius: 50px; padding: 5px 14px; font-size: 12px; font-weight: 800; }
+
+.mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+.mood-btn {
+  background: #fafafa;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 8px 10px;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+}
+.mood-btn:hover { transform: translateY(-4px) scale(1.06); box-shadow: 0 8px 20px rgba(45,45,58,0.10); }
+.mood-btn .emoji { font-size: 30px; line-height: 1; }
+.mood-btn .mood-name { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+
+.mood-btn.selected { border-color: transparent; transform: translateY(-4px) scale(1.10); box-shadow: 0 10px 28px rgba(45,45,58,0.16); }
+.mood-btn.selected .mood-name { color: var(--ink); }
+.mood-btn[data-mood="Rad"].selected   { background: #fff3cd; }
+.mood-btn[data-mood="Good"].selected  { background: #d8f5e8; }
+.mood-btn[data-mood="Meh"].selected   { background: #fde8d8; }
+.mood-btn[data-mood="Bad"].selected   { background: #e8eafd; }
+.mood-btn[data-mood="Awful"].selected { background: #fde8e8; }
+.mood-btn.selected::after {
+  content: '✓';
+  position: absolute; top: -8px; right: -8px;
+  width: 20px; height: 20px;
+  background: var(--coral); color: #fff;
+  border-radius: 50%; font-size: 11px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 20px; text-align: center;
+}
+
+.prompt-box {
+  background: linear-gradient(135deg, var(--lavender), var(--mint));
+  border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; position: relative; overflow: hidden;
+}
+.prompt-box::before {
+  content: '"'; position: absolute; top: -10px; left: 10px;
+  font-family: var(--font-serif); font-size: 80px; color: rgba(45,45,58,0.06); line-height: 1; pointer-events: none;
+}
+.prompt-text { font-family: var(--font-serif); font-style: italic; font-size: 15px; color: var(--ink); line-height: 1.6; position: relative; z-index: 1; }
+.prompt-refresh { background: none; border: none; cursor: pointer; font-size: 16px; margin-top: 8px; display: block; margin-left: auto; color: var(--muted); transition: transform 0.3s; }
+.prompt-refresh:hover { transform: rotate(180deg); }
+
+textarea {
+  width: 100%; min-height: 110px;
+  border: 2px solid var(--border); border-radius: 14px; padding: 14px 16px;
+  font-family: var(--font-body); font-size: 14.5px; color: var(--ink);
+  resize: vertical; background: #fafafa; outline: none; line-height: 1.6;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(77,182,172,0.12); background: #fff; }
+textarea::placeholder { color: #bbb; }
+.char-count { text-align: right; font-size: 11px; color: var(--muted); margin-top: 6px; font-weight: 700; }
+
+.submit-btn {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, #fd8c6e, #f06292);
+  color: #fff; border: none; border-radius: 16px;
+  font-family: var(--font-body); font-size: 16px; font-weight: 800;
+  cursor: pointer; letter-spacing: 0.3px;
+  box-shadow: 0 8px 24px rgba(253,140,110,0.38);
+  transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+  position: relative; overflow: hidden;
+}
+.submit-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(253,140,110,0.45); }
+.submit-btn:active:not(:disabled) { transform: translateY(0); }
+.submit-btn:disabled { background: #ddd; color: #bbb; box-shadow: none; cursor: not-allowed; }
+.submit-btn .ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(255,255,255,0.35); transform: scale(0);
+  animation: rippleAnim 0.6s linear; pointer-events: none;
+}
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+.done-banner {
+  display: none;
+  background: linear-gradient(135deg, #d8f5e8, #e8f4fd);
+  border-radius: var(--radius); padding: 28px 24px; text-align: center;
+  border: 1.5px solid var(--border); box-shadow: var(--shadow);
+  animation: cardIn 0.5s ease both;
+}
+.done-banner.visible { display: block; }
+.done-banner .done-emoji { font-size: 52px; margin-bottom: 12px; display: block; }
+.done-banner h2 { font-family: var(--font-serif); font-size: 22px; font-style: italic; color: var(--ink); margin-bottom: 6px; }
+.done-banner p { font-size: 14px; color: var(--muted); font-weight: 600; }
+.done-banner .mood-recap { margin-top: 16px; font-size: 32px; display: block; }
+.done-banner .reflection-recap {
+  margin-top: 12px; background: rgba(255,255,255,0.7); border-radius: 12px;
+  padding: 12px 16px; font-family: var(--font-serif); font-style: italic;
+  font-size: 14px; color: var(--ink); line-height: 1.6; text-align: left;
+}
+
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  background: #fafafa; border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 12px 16px;
+  animation: cardIn 0.4s ease both;
+}
+.history-item .h-emoji { font-size: 26px; }
+.history-item .h-info { flex: 1; }
+.history-item .h-date { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.history-item .h-mood { font-size: 13px; font-weight: 700; color: var(--ink); }
+.history-item .h-note { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.history-empty { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; font-weight: 600; }
+
+.toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink); color: #fff;
+  padding: 13px 24px; border-radius: 50px;
+  font-size: 14px; font-weight: 700;
+  box-shadow: 0 8px 28px rgba(45,45,58,0.25);
+  transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), opacity 0.4s;
+  opacity: 0; z-index: 100; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+@media (max-width: 400px) {
+  .mood-btn .emoji { font-size: 24px; }
+  .mood-btn .mood-name { font-size: 9px; }
+  .card { padding: 22px 18px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🌈</div>
+      <div class="logo-text">
+        <h1>Mood Check Buddy</h1>
+        <p>Your daily emotional check-in</p>
+      </div>
+    </div>
+    <div class="streak-pill" title="Your daily streak">
+      <span class="fire">🔥</span>
+      <div>
+        <div class="streak-count" id="streakCount">0</div>
+        <div class="streak-label">day streak</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="date-banner">
+    <div>
+      <div class="date-text" id="todayDate"></div>
+      <div class="date-sub" id="todayDay"></div>
+    </div>
+    <div class="today-badge">Today</div>
+  </div>
+
+  <div id="formArea">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> How are you feeling?</div>
+      <div class="mood-grid">
+        <button class="mood-btn" data-mood="Rad"   data-emoji="🤩" onclick="selectMood(this)"><span class="emoji">🤩</span><span class="mood-name">Rad</span></button>
+        <button class="mood-btn" data-mood="Good"  data-emoji="😊" onclick="selectMood(this)"><span class="emoji">😊</span><span class="mood-name">Good</span></button>
+        <button class="mood-btn" data-mood="Meh"   data-emoji="😐" onclick="selectMood(this)"><span class="emoji">😐</span><span class="mood-name">Meh</span></button>
+        <button class="mood-btn" data-mood="Bad"   data-emoji="😟" onclick="selectMood(this)"><span class="emoji">😟</span><span class="mood-name">Bad</span></button>
+        <button class="mood-btn" data-mood="Awful" data-emoji="😢" onclick="selectMood(this)"><span class="emoji">😢</span><span class="mood-name">Awful</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#4db6ac"></span> Reflect on your day</div>
+      <div class="prompt-box">
+        <p class="prompt-text" id="promptText"></p>
+        <button class="prompt-refresh" onclick="refreshPrompt()" title="New prompt">🔄</button>
+      </div>
+      <textarea id="reflectionInput" placeholder="Write freely — no one's judging you here 💛" maxlength="400" oninput="updateCharCount()"></textarea>
+      <div class="char-count"><span id="charCount">0</span> / 400</div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" disabled onclick="submitCheckIn(event)">✨ Submit Check-In</button>
+  </div>
+
+  <div class="done-banner" id="doneBanner">
+    <span class="done-emoji">🎉</span>
+    <h2>Check-in complete!</h2>
+    <p>You've already checked in today. See you tomorrow!</p>
+    <span class="mood-recap" id="moodRecap"></span>
+    <div class="reflection-recap" id="reflectionRecap" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:#7b7b99"></span> Recent Check-ins</div>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">No check-ins yet. Start today! 🌱</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROMPTS = [
+  "What was the best moment of your day?",
+  "What's one thing you're grateful for right now?",
+  "What emotion dominated your day, and why?",
+  "Was there a moment today that challenged you? How did you handle it?",
+  "What's something you wish you'd done differently today?",
+  "Who or what made you smile today?",
+  "What's something you're looking forward to tomorrow?",
+  "How did your body feel today — tired, energized, tense?",
+  "Did anything surprise you today?",
+  "What's one small win you'd like to celebrate?",
+  "What thought keeps coming back to you today?",
+  "Is there something weighing on your mind right now?",
+  "What would you tell a friend going through your day?",
+  "What did you learn about yourself today?",
+  "How well did you take care of yourself today?"
+];
+
+let selectedMood = null;
+let currentPromptIndex = Math.floor(Math.random() * PROMPTS.length);
+
+function getToday() { return new Date().toISOString().split('T')[0]; }
+function loadData() { try { return JSON.parse(localStorage.getItem('moodBuddy') || '{}'); } catch { return {}; } }
+function saveData(data) { localStorage.setItem('moodBuddy', JSON.stringify(data)); }
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderDate();
+  renderPrompt();
+  renderStreak();
+  renderHistory();
+  checkAlreadyDone();
+});
+
+function renderDate() {
+  const now = new Date();
+  document.getElementById('todayDate').textContent = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('todayDay').textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
+}
+
+function renderPrompt() { document.getElementById('promptText').textContent = PROMPTS[currentPromptIndex]; }
+
+function refreshPrompt() {
+  let next;
+  do { next = Math.floor(Math.random() * PROMPTS.length); } while (next === currentPromptIndex);
+  currentPromptIndex = next;
+  renderPrompt();
+  const btn = document.querySelector('.prompt-refresh');
+  btn.style.transform = 'rotate(360deg)';
+  setTimeout(() => { btn.style.transform = ''; }, 300);
+}
+
+function checkAlreadyDone() {
+  const data = loadData();
+  if (data.entries && data.entries[getToday()]) showDoneBanner(data.entries[getToday()]);
+}
+
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood = { mood: btn.dataset.mood, emoji: btn.dataset.emoji };
+  updateSubmitBtn();
+}
+
+function updateCharCount() {
+  document.getElementById('charCount').textContent = document.getElementById('reflectionInput').value.length;
+  updateSubmitBtn();
+}
+
+function updateSubmitBtn() {
+  const hasReflection = document.getElementById('reflectionInput').value.trim().length > 0;
+  document.getElementById('submitBtn').disabled = !(selectedMood && hasReflection);
+}
+
+function submitCheckIn(e) {
+  const btn = e.currentTarget;
+  const circle = document.createElement('span');
+  circle.classList.add('ripple');
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  circle.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+  btn.appendChild(circle);
+  setTimeout(() => circle.remove(), 700);
+
+  const reflection = document.getElementById('reflectionInput').value.trim();
+  const entry = { mood: selectedMood.mood, emoji: selectedMood.emoji, reflection, prompt: PROMPTS[currentPromptIndex], timestamp: new Date().toISOString() };
+
+  const data = loadData();
+  if (!data.entries) data.entries = {};
+  data.entries[getToday()] = entry;
+  data.streak = calcStreak(data.entries);
+  saveData(data);
+
+  renderStreak();
+  renderHistory();
+  showDoneBanner(entry);
+  showToast('Check-in saved! 🎉');
+}
+
+function calcStreak(entries) {
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const key = d.toISOString().split('T')[0];
+    if (entries[key]) { streak++; d.setDate(d.getDate() - 1); } else break;
+  }
+  return streak;
+}
+
+function renderStreak() {
+  const data = loadData();
+  document.getElementById('streakCount').textContent = data.streak || 0;
+  if ((data.streak || 0) >= 3) document.querySelector('.streak-pill').style.boxShadow = '0 0 0 3px rgba(253,140,110,0.25), 0 8px 24px rgba(45,45,58,0.10)';
+}
+
+function showDoneBanner(entry) {
+  document.getElementById('formArea').style.display = 'none';
+  document.getElementById('doneBanner').classList.add('visible');
+  document.getElementById('moodRecap').textContent = entry.emoji;
+  const recap = document.getElementById('reflectionRecap');
+  if (entry.reflection) { recap.textContent = `"${entry.reflection}"`; recap.style.display = 'block'; }
+}
+
+function renderHistory() {
+  const data = loadData();
+  const entries = data.entries || {};
+  const list = document.getElementById('historyList');
+  const sorted = Object.entries(entries).sort((a,b) => b[0].localeCompare(a[0])).slice(0,7);
+  if (!sorted.length) { list.innerHTML = '<div class="history-empty">No check-ins yet. Start today! 🌱</div>'; return; }
+  list.innerHTML = sorted.map(([dateStr, entry], i) => {
+    const date = new Date(dateStr + 'T12:00:00');
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+    const label = dateStr === getToday() ? 'Today' : dateStr === yesterday.toISOString().split('T')[0] ? 'Yesterday' : date.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+    return `<div class="history-item" style="animation-delay:${i*0.05}s">
+      <span class="h-emoji">${entry.emoji}</span>
+      <div class="h-info">
+        <div class="h-date">${label}</div>
+        <div class="h-mood">${entry.mood}</div>
+        ${entry.reflection ? `<div class="h-note">${entry.reflection.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
